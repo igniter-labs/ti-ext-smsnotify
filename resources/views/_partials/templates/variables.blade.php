@@ -8,7 +8,7 @@
     <select
         class="form-select"
         autocomplete="off"
-        onchange="$('#sms-variables > div').hide();$('#sms-variables-'+this.value).show()"
+        onchange="document.querySelectorAll('#sms-variables > div').forEach((el) => el.style.display = el.id === 'sms-variables-'+this.value ? '' : 'none')"
     >
         @foreach($variables as $groupName => $vars)
             <option
