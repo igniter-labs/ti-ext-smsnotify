@@ -71,7 +71,12 @@ class SendSmsNotification extends BaseAction
 
     public function getTemplateOptions()
     {
-        return Template::get()->pluck('name', 'code');
+        // Templates are only written to the database when their admin list is opened,
+        // so offer the registered ones too, or a rule's template would be lost on save.
+        $registered = collect((array)resolve(Manager::class)->listTemplates())
+            ->map(fn($name): string => lang((string)$name));
+
+        return $registered->merge(Template::get()->pluck('name', 'code'));
     }
 
     public function getSendToOptions(): array
