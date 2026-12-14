@@ -16,6 +16,7 @@ return [
 
     'help_template' => 'To customize SMS Templates, go to Design -> SMS Templates.',
 
+    'alert_default_channel_disable' => 'The default SMS channel cannot be disabled. Make another channel the default first.',
     'alert_no_default_channel' => 'No default SMS channel is set. Please set a default SMS channel in the settings.',
 
     'vonage' => [

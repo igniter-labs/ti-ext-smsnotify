@@ -13,6 +13,7 @@ use Igniter\Local\Models\Location;
 use IgniterLabs\SmsNotify\Classes\BaseChannel;
 use IgniterLabs\SmsNotify\Classes\Manager;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
 use Override;
 
 /**
@@ -133,6 +134,12 @@ class Channel extends Model
         if (!$this->exists) {
             return;
         }
+
+        // Disabling the default channel would leave nothing to send through. A validation
+        // error is shown as an error toast from both the list and the edit form.
+        throw_if($this->is_default && !$this->is_enabled, ValidationException::withMessages([
+            'is_enabled' => lang('igniterlabs.smsnotify::default.alert_default_channel_disable'),
+        ]));
 
         if ($this->is_default) {
             $this->makeDefault();
