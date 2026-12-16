@@ -45,6 +45,16 @@ it('get template options returns templates from database', function(): void {
         ->toHaveKey('igniterlabs.smsnotify::_sms.new_order', 'Test Template');
 });
 
+it('offers the registered templates before they are synced to the database', function(): void {
+    Template::query()->delete();
+
+    $options = (new SendSmsNotification)->getTemplateOptions();
+
+    expect($options->toArray())
+        ->toHaveKey('igniterlabs.smsnotify::_sms.order_status_changed', lang('igniterlabs.smsnotify::default.template.text_order_status_changed'))
+        ->toHaveKey('igniterlabs.smsnotify::_sms.new_order');
+});
+
 it('get send to options returns predefined options', function(): void {
     $options = (new SendSmsNotification)->getSendToOptions();
 

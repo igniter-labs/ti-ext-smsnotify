@@ -13,6 +13,7 @@ use Igniter\Admin\Widgets\Form;
 use Igniter\Flame\Exception\FlashException;
 use Igniter\Local\Facades\Location as LocationFacade;
 use Igniter\Local\Models\Location;
+use Igniter\System\Classes\MailManager;
 use IgniterLabs\SmsNotify\Classes\Manager;
 use IgniterLabs\SmsNotify\Http\Requests\TemplateRequest;
 use IgniterLabs\SmsNotify\Models\Template;
@@ -93,7 +94,9 @@ class Templates extends AdminController
         $telephoneNo = Location::getDefault()->location_telephone;
 
         try {
-            resolve(Manager::class)->notify($model->code, $telephoneNo, [], LocationFacade::current());
+            // Rendered with the same sample data as core's mail test, as there is no order or booking.
+            $data = resolve(MailManager::class)->sampleData($model->code);
+            resolve(Manager::class)->notify($model->code, $telephoneNo, $data, LocationFacade::current());
 
             flash()->success(sprintf(
                 lang('igniterlabs.smsnotify::default.template.alert_test_message_sent'), $telephoneNo

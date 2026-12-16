@@ -124,3 +124,26 @@ it('deletes channel', function(): void {
 
     expect(Channel::where('id', $channel->getKey())->exists())->toBeFalse();
 });
+
+it('refuses to disable the default channel from the list', function(): void {
+    Channel::flushEventListeners();
+    $channel = Channel::create([
+        'name' => 'Twilio',
+        'description' => 'Description',
+        'code' => 'twilio',
+        'class_name' => TwilioChannel::class,
+        'config_data' => [],
+        'is_enabled' => true,
+        'is_default' => true,
+    ]);
+
+    actingAsSuperUser()
+        ->post(route('igniterlabs.smsnotify.channels'), ['code' => 'status.disable', 'checked' => [$channel->getKey()]], [
+            'X-Requested-With' => 'XMLHttpRequest',
+            'X-IGNITER-REQUEST-HANDLER' => 'list::onBulkAction',
+        ])
+        ->assertSee(lang('igniterlabs.smsnotify::default.alert_default_channel_disable'), false);
+
+    expect(Channel::find($channel->getKey()))->is_enabled->toBeTrue()->is_default->toBeTrue()
+        ->and(flash()->messages()->where('level', 'success'))->toBeEmpty();
+});

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace IgniterLabs\SmsNotify\Tests\Http\Controllers;
 
 use Exception;
+use Igniter\System\Classes\MailManager;
 use IgniterLabs\SmsNotify\Classes\Manager;
 use IgniterLabs\SmsNotify\Models\Template;
 
@@ -79,6 +80,32 @@ it('sends test template', function(): void {
             'X-Requested-With' => 'XMLHttpRequest',
             'X-IGNITER-REQUEST-HANDLER' => 'onTestTemplate',
         ]);
+});
+
+it('renders the test message with sample data', function(): void {
+    Template::flushEventListeners();
+    $template = Template::create([
+        'code' => 'test_template',
+        'name' => 'Test Template',
+        'content' => 'Hello {first_name}, from {location_name}',
+        'is_custom' => true,
+    ]);
+    $sample = resolve(MailManager::class)->sampleData('test_template');
+    app()->instance(Manager::class, $manager = mock(Manager::class)->makePartial());
+    $manager->shouldReceive('notify')->once()->withArgs(function($code, $to, $data) use (&$sent, $manager): bool {
+        $sent = $manager->renderTemplate(Template::findOrMakeTemplate($code), $data);
+
+        return true;
+    });
+
+    actingAsSuperUser()
+        ->post(route('igniterlabs.smsnotify.templates', ['slug' => 'edit/'.$template->getKey()]), [], [
+            'X-Requested-With' => 'XMLHttpRequest',
+            'X-IGNITER-REQUEST-HANDLER' => 'onTestTemplate',
+        ]);
+
+    expect($sent)->toBe(sprintf('Hello %s, from %s', $sample['first_name'], $sample['location_name']))
+        ->and($sent)->not->toContain('{');
 });
 
 it('throws exception when sending test template fails', function(): void {
