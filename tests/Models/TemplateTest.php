@@ -33,6 +33,7 @@ it('returns translated name attribute', function(): void {
 it('fills content from view correctly', function(): void {
     $template = Template::create([
         'code' => 'test_template',
+        'name' => 'Test Template',
     ]);
 
     $template->fillFromContent('<html>Test Content</html>');
@@ -43,23 +44,26 @@ it('fills content from view correctly', function(): void {
 it('syncs all templates correctly', function(): void {
     $manager = mock(Manager::class);
     $manager->shouldReceive('getRegisteredTemplates')->andReturn([
-        'new_template' => 'New Template',
+        'igniterlabs.smsnotify::_sms.new_order' => 'New Template',
     ]);
     app()->instance(Manager::class, $manager);
 
     Template::create([
         'code' => 'test_template',
+        'name' => 'Test Template',
         'is_custom' => 1,
     ]);
     Template::create([
         'code' => 'test_template_2',
+        'name' => 'Test Template 2',
     ]);
     Template::syncAll();
 
-    $template = Template::where('code', 'new_template')->first();
+    $template = Template::where('code', 'igniterlabs.smsnotify::_sms.new_order')->first();
 
     expect($template)->not->toBeNull()
         ->and($template->name)->toBe('New Template')
+        ->and($template->content)->not->toBeEmpty()
         ->and($template->is_custom)->toBe(0)
         ->and(Template::query()->where('code', 'test_template')->exists())->toBeTrue()
         ->and(Template::query()->where('code', 'test_template_2')->exists())->toBeFalse();

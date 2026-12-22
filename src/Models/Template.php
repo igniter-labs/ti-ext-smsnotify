@@ -9,6 +9,7 @@ use Igniter\Flame\Database\Model;
 use Igniter\Flame\Database\Traits\Validation;
 use Igniter\Flame\Mail\MailParser;
 use IgniterLabs\SmsNotify\Classes\Manager;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\View;
@@ -37,6 +38,7 @@ use Override;
  * @method static Builder<static>|Template search(string $term, string $columns = [], string $mode = 'all')
  * @mixin Model
  */
+#[Unguarded]
 class Template extends Model
 {
     use Validation;
@@ -44,8 +46,6 @@ class Template extends Model
     public $table = 'igniterlabs_smsnotify_templates';
 
     public $timestamps = true;
-
-    protected $guarded = [];
 
     public $rules = [
         ['code', 'igniter.pages::default.menu.label_code', 'required|unique:igniterlabs_smsnotify_templates,code'],

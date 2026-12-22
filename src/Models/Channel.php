@@ -12,6 +12,7 @@ use Igniter\Local\Models\Concerns\Locationable;
 use Igniter\Local\Models\Location;
 use IgniterLabs\SmsNotify\Classes\BaseChannel;
 use IgniterLabs\SmsNotify\Classes\Manager;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 use Override;
@@ -44,6 +45,7 @@ use Override;
  * @method static Builder<static>|Channel whereCode($value)
  * @mixin Model
  */
+#[Fillable(['id', 'name', 'description', 'code', 'class_name', 'config_data', 'is_enabled', 'is_default', 'location_id'])]
 class Channel extends Model
 {
     use Locationable;
@@ -56,18 +58,10 @@ class Channel extends Model
 
     public $timestamps = true;
 
-    protected $fillable = ['id', 'name', 'description', 'code', 'class_name', 'config_data', 'is_enabled', 'is_default', 'location_id'];
-
     public $relation = [
         'belongsTo' => [
             'location' => Location::class,
         ],
-    ];
-
-    protected $casts = [
-        'config_data' => 'array',
-        'is_enabled' => 'boolean',
-        'is_default' => 'boolean',
     ];
 
     protected $purgeable = ['channel'];
@@ -275,5 +269,14 @@ class Channel extends Model
             $model->applyChannelClass();
             $model->save();
         }
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'config_data' => 'array',
+            'is_enabled' => 'boolean',
+            'is_default' => 'boolean',
+        ];
     }
 }
