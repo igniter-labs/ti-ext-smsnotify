@@ -16,8 +16,8 @@
     "require": {
         "aws/aws-sdk-php": "^3.69.11",
         "plivo/plivo-php": "^4.66",
-        "tastyigniter/core": "^v4.0",
-        "tastyigniter/ti-ext-automation": "^v4.0",
+        "tastyigniter/core": "5.x-dev as 5.0",
+        "tastyigniter/ti-ext-automation": "5.x-dev as 5.0",
         "twilio/sdk": "~6.0",
         "vonage/client-core": "^4.11"
     },
