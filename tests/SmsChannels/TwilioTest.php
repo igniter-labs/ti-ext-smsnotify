@@ -94,3 +94,13 @@ it('throws exception when from number and service sid are missing', function(): 
     expect(fn(): MessageInstance => $twilioChannel->send('+1234567890', 'Test message'))
         ->toThrow(SystemException::class, 'SMS message was not sent. Missing `from` number or `messagingServiceSid`.');
 });
+
+it('puts the sms settings back when sending fails', function(): void {
+    config(['igniterlabs-smsnotify.twilio.account_sid' => 'env_account_sid']);
+    app()->bind(Client::class, fn(): never => throw new SystemException('Twilio is down'));
+
+    $channel = (new Channel)->forceFill(['account_sid' => 'test_account_sid', 'auth_token' => 'test_auth_token', 'from' => '12345']);
+
+    expect(fn(): MessageInstance => (new Twilio($channel))->send('+1234567890', 'Test message'))->toThrow(SystemException::class, 'Twilio is down')
+        ->and(config('igniterlabs-smsnotify.twilio.account_sid'))->toBe('env_account_sid');
+});

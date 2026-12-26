@@ -127,3 +127,18 @@ it('registers sms templates correctly', function(): void {
         ->toHaveKey('igniterlabs.smsnotify::_sms.reservation_confirmed', 'igniterlabs.smsnotify::default.template.text_reservation_confirmed')
         ->toHaveKey('igniterlabs.smsnotify::_sms.reservation_status_changed', 'igniterlabs.smsnotify::default.template.text_reservation_status_changed');
 });
+
+it('builds each sms client from the account in use', function(string $client, string $service, array $first, array $second, callable $account): void {
+    config(['igniterlabs-smsnotify.'.$service => $first]);
+    $firstClient = resolve($client);
+
+    config(['igniterlabs-smsnotify.'.$service => $second]);
+
+    expect($account($firstClient))->toBe('account-a')
+        ->and($account(resolve($client)))->toBe('account-b');
+})->with([
+    'twilio' => [TwilioClient::class, 'twilio', ['account_sid' => 'account-a', 'auth_token' => 'a'], ['account_sid' => 'account-b', 'auth_token' => 'b'], fn($client): string => $client->getAccountSid()],
+    'plivo' => [PlivoClient::class, 'plivo', ['auth_id' => 'account-a', 'auth_token' => 'a'], ['auth_id' => 'account-b', 'auth_token' => 'b'], fn($client): string => $client->client->getAuthId()],
+    'vonage' => [VonageClient::class, 'vonage', ['api_key' => 'account-a', 'api_secret' => 'a'], ['api_key' => 'account-b', 'api_secret' => 'b'], fn($client): string => $client->getCredentials()->asArray()['api_key']],
+    'aws sns' => [SnsClient::class, 'aws', ['key' => 'account-a', 'secret' => 'a'], ['key' => 'account-b', 'secret' => 'b'], fn($client): string => $client->getCredentials()->wait()->getAccessKeyId()],
+]);

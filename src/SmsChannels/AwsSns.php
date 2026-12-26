@@ -62,16 +62,13 @@ class AwsSns extends BaseChannel
             $to = $this->model->country_code.$to;
         }
 
-        app()->resolving(SnsClient::class, function(): void {
-            config([
-                'igniterlabs-smsnotify.aws.key' => $this->model->key,
-                'igniterlabs-smsnotify.aws.secret' => $this->model->secret,
-            ]);
-        });
-
-        resolve(SnsClient::class)->publish([
+        // Without saved keys, the keys from the environment are used.
+        $this->sendUsingConfig($this->model->key ? [
+            'aws.key' => $this->model->key,
+            'aws.secret' => $this->model->secret,
+        ] : [], fn() => resolve(SnsClient::class)->publish([
             'Message' => $content,
             'PhoneNumber' => $to,
-        ]);
+        ]));
     }
 }

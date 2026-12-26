@@ -89,10 +89,10 @@ abstract class BaseChannel extends ModelAction
         $oldConfig = config('igniterlabs-smsnotify');
         config()->set('igniterlabs-smsnotify', array_merge($oldConfig, array_undot($config)));
 
-        $response = $callback();
-
-        config()->set('igniterlabs-smsnotify', $oldConfig);
-
-        return $response;
+        try {
+            return $callback();
+        } finally {
+            config()->set('igniterlabs-smsnotify', $oldConfig);
+        }
     }
 }
