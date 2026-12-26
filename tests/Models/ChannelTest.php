@@ -72,8 +72,9 @@ it('sets default channel correctly', function(): void {
 
     $defaultChannel = Channel::getDefault();
 
+    // Each lookup loads the channel afresh; a second one finds the same channel.
     expect($defaultChannel->id)->toBe($channel->id)
-        ->and($defaultChannel)->toEqual(Channel::getDefault());
+        ->and(Channel::getDefault()->id)->toBe($channel->id);
 });
 
 it('lists enabled channels correctly', function(): void {
@@ -144,3 +145,23 @@ it('configures channel model correctly', function(): void {
         ])
         ->and($channel->getPurgeableAttributes())->toBe(['channel']);
 });
+
+it('returns the default channel of the location asked for', function(): void {
+    $first = Location::factory()->create();
+    $second = Location::factory()->create();
+    $firstChannel = Channel::create(['code' => 'first', 'is_enabled' => true, 'is_default' => true, 'location_id' => $first->getKey()]);
+    $secondChannel = Channel::create(['code' => 'second', 'is_enabled' => true, 'is_default' => true, 'location_id' => $second->getKey()]);
+
+    expect(Channel::getDefault($first->getKey())->getKey())->toBe($firstChannel->getKey())
+        ->and(Channel::getDefault($second->getKey())->getKey())->toBe($secondChannel->getKey());
+});
+
+it('returns channel config as it is now', function(): void {
+    $channel = Channel::create(['code' => 'test_channel', 'config_data' => ['key' => 'old'], 'is_enabled' => true]);
+    expect(Channel::getConfig('test_channel'))->toBe(['key' => 'old']);
+
+    Channel::query()->whereKey($channel->getKey())->update(['config_data' => json_encode(['key' => 'new'])]);
+
+    expect(Channel::getConfig('test_channel'))->toBe(['key' => 'new']);
+});
+
