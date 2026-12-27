@@ -25,22 +25,14 @@ class Manager
     protected $templateCache;
 
     /**
-     * @var null|array An array of template types.
-     */
-    protected $messageTemplateCache;
-
-    /**
      * @var array Cache of notification channel registration callbacks.
      */
     protected static $callbacks = [];
 
     public function buildContent($templateCode, $data = []): string
     {
-        if (isset($this->messageTemplateCache[$templateCode])) {
-            $template = $this->messageTemplateCache[$templateCode];
-        } else {
-            $this->messageTemplateCache[$templateCode] = $template = Template::findOrMakeTemplate($templateCode);
-        }
+        // Not kept between messages: a queue worker would go on sending the text from before an edit
+        $template = Template::findOrMakeTemplate($templateCode);
 
         $globalVars = ViewHelper::getGlobalVars();
         if ($globalVars !== []) {
