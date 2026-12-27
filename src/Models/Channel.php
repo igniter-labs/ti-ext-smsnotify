@@ -66,29 +66,23 @@ class Channel extends Model
 
     protected $purgeable = ['channel'];
 
-    /**
-     * @var null|self Default channel cache.
-     */
-    protected static $defaultChannel;
-
-    protected static $configCache;
-
     protected static $configCacheKey = 'igniterlabs-smsnotify-channel-config';
 
+    /**
+     * Read fresh each time: channels change in the admin while long-running workers
+     * (Octane, queue workers) keep running, and SMS are sent rarely enough not to need a cache.
+     */
     public static function getConfig($channelCode = null, $default = null)
     {
-        if (!self::$configCache) {
-            self::$configCache = self::whereIsEnabled()->get()->mapWithKeys(fn(self $model): array => [$model->code => $model->config_data])->all();
-        }
+        $config = self::whereIsEnabled()->get()->mapWithKeys(fn(self $model): array => [$model->code => $model->config_data])->all();
 
-        return array_get(self::$configCache, $channelCode, $default);
+        return array_get($config, $channelCode, $default);
     }
 
-    public static function clearStaticCache(): void
-    {
-        self::$configCache = null;
-        self::$defaultChannel = null;
-    }
+    /**
+     * Kept for callers: there is no static cache to clear any more.
+     */
+    public static function clearStaticCache(): void {}
 
     public function getNameAttribute($value)
     {
@@ -207,12 +201,12 @@ class Channel extends Model
         $this->timestamps = true;
     }
 
+    /**
+     * The default channel for the location. Looked up each time, so it follows the location asked
+     * for and channel edits, in long-running workers too.
+     */
     public static function getDefault($locationId = null): ?self
     {
-        if (self::$defaultChannel !== null) {
-            return self::$defaultChannel;
-        }
-
         $query = self::whereIsEnabled()->where('is_default', true);
         $query->whereHasOrDoesntHaveLocation($locationId);
 
@@ -227,7 +221,7 @@ class Channel extends Model
         }
 
         /** @var Channel $defaultChannel */
-        return self::$defaultChannel = $defaultChannel;
+        return $defaultChannel;
     }
 
     public static function listChannels()
