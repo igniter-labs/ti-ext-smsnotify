@@ -86,3 +86,23 @@ it('sends message with provided country code', function(): void {
 
     $awsChannel->send('+1234567890', 'Test message');
 });
+
+it('uses the saved keys of each channel, or the environment keys without saved ones', function(): void {
+    config(['igniterlabs-smsnotify.aws' => ['key' => 'env_key', 'secret' => 'env_secret']]);
+    $keys = [];
+    app()->bind(function() use (&$keys): SnsClient {
+        $keys[] = config('igniterlabs-smsnotify.aws');
+
+        return mock(SnsClient::class)->shouldReceive('publish')->getMock();
+    });
+
+    foreach ([['key' => 'key_a', 'secret' => 'secret_a'], ['key' => 'key_b', 'secret' => 'secret_b'], []] as $saved) {
+        (new AwsSns((new Channel)->forceFill($saved + ['country_code' => '+1'])))->send('234567890', 'Test message');
+    }
+
+    expect($keys)->toBe([
+        ['key' => 'key_a', 'secret' => 'secret_a'],
+        ['key' => 'key_b', 'secret' => 'secret_b'],
+        ['key' => 'env_key', 'secret' => 'env_secret'],
+    ])->and(config('igniterlabs-smsnotify.aws.key'))->toBe('env_key');
+});

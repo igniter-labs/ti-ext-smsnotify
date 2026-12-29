@@ -122,3 +122,18 @@ it('sends a notification to a recipient', function(): void {
 
     expect($this->manager->notify('igniterlabs.smsnotify::_sms.new_order', '1234567890', ['name' => 'John']))->toBeNull();
 });
+
+it('uses a template edited after the last message was sent', function(): void {
+    $template = new Template;
+    $template->code = 'test.edited';
+    $template->content = 'Old text';
+    $template->is_custom = 1;
+    $template->saveQuietly();
+
+    expect($this->manager->buildContent('test.edited'))->toBe('Old text');
+
+    // Edited in the admin, while the queue worker keeps running
+    Template::query()->where('code', 'test.edited')->update(['content' => 'New text']);
+
+    expect($this->manager->buildContent('test.edited'))->toBe('New text');
+});

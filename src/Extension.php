@@ -132,9 +132,11 @@ class Extension extends BaseExtension
         ];
     }
 
+    // Each client is built when a message is sent, as every channel has its own account.
+
     protected function registerSnsClient(): void
     {
-        $this->app->singleton(SnsClient::class, fn($app): SnsClient => new SnsClient([
+        $this->app->bind(SnsClient::class, fn($app): SnsClient => new SnsClient([
             'credentials' => new Credentials(
                 $app['config']['igniterlabs-smsnotify.aws.key'],
                 $app['config']['igniterlabs-smsnotify.aws.secret'],
@@ -147,7 +149,7 @@ class Extension extends BaseExtension
 
     protected function registerPlivoClient(): void
     {
-        $this->app->singleton(PlivoClient::class, fn($app): PlivoClient => new PlivoClient(
+        $this->app->bind(PlivoClient::class, fn($app): PlivoClient => new PlivoClient(
             $app['config']['igniterlabs-smsnotify.plivo.auth_id'],
             $app['config']['igniterlabs-smsnotify.plivo.auth_token'],
         ));
@@ -155,7 +157,7 @@ class Extension extends BaseExtension
 
     protected function registerVonageClient(): void
     {
-        $this->app->singleton(VonageClient::class, fn($app): VonageClient => new VonageClient(new Basic(
+        $this->app->bind(VonageClient::class, fn($app): VonageClient => new VonageClient(new Basic(
             $app['config']['igniterlabs-smsnotify.vonage.api_key'],
             $app['config']['igniterlabs-smsnotify.vonage.api_secret'],
         )));
@@ -163,7 +165,7 @@ class Extension extends BaseExtension
 
     protected function registerTwilioClient(): void
     {
-        $this->app->singleton(TwilioClient::class, fn($app): TwilioClient => new TwilioClient(
+        $this->app->bind(TwilioClient::class, fn($app): TwilioClient => new TwilioClient(
             $app['config']['igniterlabs-smsnotify.twilio.account_sid'],
             $app['config']['igniterlabs-smsnotify.twilio.auth_token'],
         ));
